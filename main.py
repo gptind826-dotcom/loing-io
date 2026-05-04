@@ -3,6 +3,7 @@ import requests
 import binascii
 import jwt
 import urllib3
+import os
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad
 from google.protobuf import descriptor as _descriptor
@@ -49,53 +50,52 @@ LOGIN_HEADERS = {
 
 # Region configuration
 REGION_CONFIG = {
-    "IND": {  # India
+    "IND": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://client.ind.freefiremobile.com"
     },
-    "ME": {  # Middle East
+    "ME": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "VN": {  # Vietnam
+    "VN": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "BD": {  # Bangladesh
+    "BD": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "PK": {  # Pakistan
+    "PK": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "SG": {  # Singapore
+    "SG": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "BR": {  # Brazil
+    "BR": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://client.us.freefiremobile.com"
     },
-    "NA": {  # North America
+    "NA": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://client.us.freefiremobile.com"
     },
-    "ID": {  # Indonesia
+    "ID": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "RU": {  # Russia
+    "RU": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     },
-    "TH": {  # Thailand
+    "TH": {
         "login": "https://loginbp.ggpolarbear.com",
         "server": "https://clientbp.ggpolarbear.com"
     }
 }
 
-# Default region if not specified (only used when no region detected)
 DEFAULT_REGION = "ME"
 
 _sym_db = _symbol_database.Default()
@@ -149,20 +149,20 @@ def get_openid_from_shop2game(uid):
         openid_url = "https://topup.pk/api/auth/player_id_login"
         openid_headers = { 
             "Accept": "application/json, text/plain, */*",
-        "Accept-Encoding": "gzip, deflate, br, zstd",
-        "Accept-Language": "en-MM,en-US;q=0.9,en;q=0.8",
-        "Content-Type": "application/json",
-        "Origin": "https://topup.pk",
-        "Referer": "https://topup.pk/",
-        "sec-ch-ua": '"Not)A;Brand";v="8", "Chromium";v="138", "Android WebView";v="138"',
-        "sec-ch-ua-mobile": "?1",
-        "sec-ch-ua-platform": '"Android"',
-        "Sec-Fetch-Dest": "empty",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Site": "same-origin",
-        "User-Agent": "Mozilla/5.0 (Linux; Android 15; RMX5070 Build/UKQ1.231108.001) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.7204.157 Mobile Safari/537.36",
-        "X-Requested-With": "mark.via.gp",
-        "Cookie": "source=mb; region=PK; mspid2=13c49fb51ece78886ebf7108a4907756; _fbp=fb.1.1753985808817.794945392376454660; language=en; datadome=WQaG3HalUB3PsGoSXY3TdcrSQextsSFwkOp1cqZtJ7Ax4YkiERHUgkgHlEAIccQO~w8dzTGM70D9SzaH7vymmEqOrVeX5pIsPVE22Uf3TDu6W3WG7j36ulnTg2DltRO7; session_key=hq02g63z3zjcumm76mafcooitj7nc79y",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Accept-Language": "en-MM,en-US;q=0.9,en;q=0.8",
+            "Content-Type": "application/json",
+            "Origin": "https://topup.pk",
+            "Referer": "https://topup.pk/",
+            "sec-ch-ua": '"Not)A;Brand";v="8", "Chromium";v="138", "Android WebView";v="138"',
+            "sec-ch-ua-mobile": "?1",
+            "sec-ch-ua-platform": '"Android"',
+            "Sec-Fetch-Dest": "empty",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-origin",
+            "User-Agent": "Mozilla/5.0 (Linux; Android 15; RMX5070 Build/UKQ1.231108.001) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.7204.157 Mobile Safari/537.36",
+            "X-Requested-With": "mark.via.gp",
+            "Cookie": "source=mb; region=PK; mspid2=13c49fb51ece78886ebf7108a4907756; _fbp=fb.1.1753985808817.794945392376454660; language=en; datadome=WQaG3HalUB3PsGoSXY3TdcrSQextsSFwkOp1cqZtJ7Ax4YkiERHUgkgHlEAIccQO~w8dzTGM70D9SzaH7vymmEqOrVeX5pIsPVE22Uf3TDu6W3WG7j36ulnTg2DltRO7; session_key=hq02g63z3zjcumm76mafcooitj7nc79y",
         }
         payload = {"app_id": 100067, "login_id": str(uid)}
         res = requests.post(openid_url, headers=openid_headers, json=payload, verify=False)
@@ -296,6 +296,24 @@ def upload_bio_request(jwt_token, bio_text, server_url):
     except Exception as e:
         return {"status": f"Error: {str(e)}", "code": 500, "bio": bio_text, "server_response": "N/A"}
 
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({
+        "status": "Running",
+        "message": "Free Fire Bio Upload API",
+        "endpoints": {
+            "/bio_upload": "POST or GET - Upload bio",
+            "parameters": {
+                "bio": "Required - Bio text to upload",
+                "access": "Access token (option 1)",
+                "jwt": "Direct JWT token (option 2)",
+                "uid": "User ID with password (option 3)",
+                "pass": "Password with uid (option 3)",
+                "region": "Optional - IND, ME, VN, BD, PK, SG, BR, NA, ID, RU, TH"
+            }
+        }
+    })
+
 @app.route("/bio_upload", methods=["GET", "POST"])
 def combined_bio_upload():
     bio = request.args.get("bio") or request.form.get("bio")
@@ -303,13 +321,11 @@ def combined_bio_upload():
     uid = request.args.get("uid") or request.form.get("uid")
     password = request.args.get("pass") or request.form.get("pass")
     access_token = request.args.get("access") or request.form.get("access") or request.args.get("access_token")
-    # Region parameter from client (optional)
     client_region = (request.args.get("region") or request.form.get("region") or "").upper()
 
     if not bio:
         return jsonify({"status": "❌ Error", "code": 400, "error": "Missing 'bio' parameter"}), 400
 
-    # Start with a default region, will be overridden if detected
     region = client_region if client_region in REGION_CONFIG else DEFAULT_REGION
     login_url = REGION_CONFIG[region]["login"]
     server_url = REGION_CONFIG[region]["server"]
@@ -323,7 +339,6 @@ def combined_bio_upload():
     final_name = None
     final_region = None
 
-    # ---------- Direct JWT ----------
     if jwt_token:
         final_jwt = jwt_token
         j_uid, j_name, j_region = decode_jwt_info(jwt_token)
@@ -331,7 +346,6 @@ def combined_bio_upload():
         final_name = j_name
         final_region = j_region
 
-    # ---------- UID + Password ----------
     elif uid and password:
         login_method = "UID/Pass Login"
         
@@ -353,7 +367,6 @@ def combined_bio_upload():
         else:
             return jsonify({"status": "❌ Guest Login Failed (Check UID/Pass)", "code": 401}), 401
 
-    # ---------- Access Token ----------
     elif access_token:
         login_method = "Access Token Login"
         final_access_token = access_token
@@ -379,17 +392,14 @@ def combined_bio_upload():
     if not final_jwt:
         return jsonify({"status": "❌ JWT Generation Failed", "code": 500}), 500
 
-    # --- Auto-detect region if client did not specify one ---
     if not client_region:
         if final_region and final_region in REGION_CONFIG:
             region = final_region
             server_url = REGION_CONFIG[region]["server"]
         else:
-            # fallback to default if detected region is invalid
             region = DEFAULT_REGION
             server_url = REGION_CONFIG[region]["server"]
 
-    # Perform bio upload
     result = upload_bio_request(final_jwt, bio, server_url)
     
     response_data = {
@@ -410,5 +420,14 @@ def combined_bio_upload():
     response.headers["Content-Type"] = "application/json"
     return response
 
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Endpoint not found", "available": ["/", "/bio_upload"]}), 404
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal server error"}), 500
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
